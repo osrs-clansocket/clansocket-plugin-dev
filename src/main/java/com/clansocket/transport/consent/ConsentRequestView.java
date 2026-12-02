@@ -8,7 +8,10 @@ public interface ConsentRequestView
 
 	String getRequestingDisplayName();
 
-	String getRequestedRsn();
+	default String getRequestedRsn()
+	{
+		return "";
+	}
 
 	default String getRequestedClanName()
 	{

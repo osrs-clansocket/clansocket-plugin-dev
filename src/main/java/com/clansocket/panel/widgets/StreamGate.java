@@ -1,6 +1,7 @@
 package com.clansocket.panel.widgets;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 
 import net.runelite.api.gameval.SpriteID;
@@ -79,6 +80,18 @@ public final class StreamGate
 		this.configKey = configKey;
 		this.spriteId = spriteId;
 		this.ordinal = NEXT_ORDINAL++;
+	}
+
+	public static Optional<StreamGate> byConfigKey(final String key)
+	{
+		for (final StreamGate gate : ALL)
+		{
+			if (gate.configKey.equals(key))
+			{
+				return Optional.of(gate);
+			}
+		}
+		return Optional.empty();
 	}
 
 	public String displayName()

@@ -8,7 +8,8 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.Hashes;
 import com.clansocket.bus.primitive.LatchedSnapshotTracker;
 import com.clansocket.protocol.common.Payload;
@@ -17,12 +18,12 @@ import com.clansocket.protocol.common.Payload;
 public class VitalsTracker extends LatchedSnapshotTracker<Long>
 {
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 
 	@Subscribe
 	public void onGameTick(final GameTick tick)
 	{
-		if (!config.streamVitals() || !isLoggedIn())
+		if (!streams.allows(StreamGate.VITALS) || !isLoggedIn())
 		{
 			return;
 		}

@@ -15,7 +15,8 @@ import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.AbstractStateTracker;
 import com.clansocket.bus.primitive.IntIntMap;
 import com.clansocket.protocol.common.Payload;
@@ -28,7 +29,7 @@ import com.clansocket.util.Money;
 public class BankSessionTracker extends AbstractStateTracker
 {
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private ItemNames itemNames;
 	@Inject
@@ -38,17 +39,27 @@ public class BankSessionTracker extends AbstractStateTracker
 	private boolean openEventEmitted;
 	private long openedAtMs;
 	private IntIntMap openQtyMap;
+	private Payload lastSnapshot;
 
 	@Override
 	protected void onLoginScreen()
 	{
 		resetSession();
+		lastSnapshot = null;
+	}
+
+	public void offerLastSnapshot()
+	{
+		if (lastSnapshot != null)
+		{
+			batcher.offerToGrant(lastSnapshot);
+		}
 	}
 
 	@Subscribe
 	public void onWidgetLoaded(final WidgetLoaded event)
 	{
-		if (event.getGroupId() != InterfaceID.BANKMAIN || !config.streamBank())
+		if (event.getGroupId() != InterfaceID.BANKMAIN || !streams.allows(StreamGate.BANK))
 		{
 			return;
 		}
@@ -64,7 +75,7 @@ public class BankSessionTracker extends AbstractStateTracker
 		{
 			return;
 		}
-		if (config.streamBank() && openEventEmitted)
+		if (streams.allows(StreamGate.BANK) && openEventEmitted)
 		{
 			emitCloseFromCurrentState();
 		}
@@ -74,7 +85,7 @@ public class BankSessionTracker extends AbstractStateTracker
 	@Subscribe
 	public void onItemContainerChanged(final ItemContainerChanged event)
 	{
-		if (event.getContainerId() != InventoryID.BANK || !bankOpen || !config.streamBank() || openEventEmitted)
+		if (event.getContainerId() != InventoryID.BANK || !bankOpen || !streams.allows(StreamGate.BANK) || openEventEmitted)
 		{
 			return;
 		}
@@ -85,7 +96,8 @@ public class BankSessionTracker extends AbstractStateTracker
 		}
 		final List<Item> snap = ItemSnapshots.fromContainer(ic, itemNames, bankTabBoundaries());
 		openQtyMap = toQtyMap(snap);
-		batcher.enqueue(new Payload("bank_open", "hash", ItemSnapshots.hashByIdQty(snap), "items", snap));
+		lastSnapshot = new Payload("bank_open", "hash", ItemSnapshots.hashByIdQty(snap), "items", snap);
+		batcher.enqueue(lastSnapshot);
 		openEventEmitted = true;
 	}
 
@@ -102,9 +114,10 @@ public class BankSessionTracker extends AbstractStateTracker
 		        : Deltas.compute(openQtyMap, toQtyMap(snap), itemNames);
 		final long netValue = Money.sumGp(changes, c -> c.qty, c -> c.price);
 		final long bankValue = Money.sumGp(snap, it -> it.qty, it -> it.price);
-		batcher.enqueue(new Payload("bank_close", "hash", ItemSnapshots.hashByIdQty(snap), "items", snap, "changes",
+		lastSnapshot = new Payload("bank_close", "hash", ItemSnapshots.hashByIdQty(snap), "items", snap, "changes",
 		        changes, "durationMs", System.currentTimeMillis() - openedAtMs, "netValue", netValue, "bankValue",
-		        bankValue, "where", locationContext.capture()));
+		        bankValue, "where", locationContext.capture());
+		batcher.enqueue(lastSnapshot);
 	}
 
 	private int[] bankTabBoundaries()

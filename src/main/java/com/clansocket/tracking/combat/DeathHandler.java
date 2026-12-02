@@ -11,7 +11,8 @@ import net.runelite.api.events.ActorDeath;
 import net.runelite.api.events.GameTick;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.AbstractTracker;
 import com.clansocket.protocol.common.Payload;
 import com.clansocket.tracking.movement.LocationContext;
@@ -21,7 +22,7 @@ import com.clansocket.world.AreaResolver;
 public class DeathHandler extends AbstractTracker
 {
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private InteractionState interactionState;
 	@Inject
@@ -106,7 +107,7 @@ public class DeathHandler extends AbstractTracker
 	@Subscribe
 	public void onActorDeath(final ActorDeath event)
 	{
-		if (!config.streamDeath() || !isLocalPlayer(event.getActor()))
+		if (!streams.allows(StreamGate.DEATH) || !isLocalPlayer(event.getActor()))
 		{
 			return;
 		}

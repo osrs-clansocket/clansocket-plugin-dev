@@ -15,7 +15,8 @@ import net.runelite.client.game.ItemStack;
 import net.runelite.client.plugins.loottracker.LootReceived;
 import net.runelite.client.util.Text;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.AbstractTracker;
 import com.clansocket.protocol.common.Payload;
 import com.clansocket.protocol.inventory.Item;
@@ -30,7 +31,7 @@ public class LootTracker extends AbstractTracker
 	@Inject
 	private ItemNames itemNames;
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private KillCountLookup killCounts;
 	@Inject
@@ -39,7 +40,7 @@ public class LootTracker extends AbstractTracker
 	@Subscribe(priority = -1f)
 	public void onServerNpcLoot(final ServerNpcLoot event)
 	{
-		if (!config.streamLoot() || event == null || event.getComposition() == null)
+		if (!streams.allows(StreamGate.LOOT) || event == null || event.getComposition() == null)
 		{
 			return;
 		}
@@ -51,7 +52,7 @@ public class LootTracker extends AbstractTracker
 	@Subscribe(priority = -1f)
 	public void onLootReceived(final LootReceived event)
 	{
-		if (!config.streamLoot() || event == null || event.getType() == null)
+		if (!streams.allows(StreamGate.LOOT) || event == null || event.getType() == null)
 		{
 			return;
 		}

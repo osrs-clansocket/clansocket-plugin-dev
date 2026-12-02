@@ -8,7 +8,8 @@ import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.AbstractStateTracker;
 import com.clansocket.bus.Latched;
 import com.clansocket.protocol.common.Payload;
@@ -18,7 +19,7 @@ import com.clansocket.tracking.movement.LocationContext;
 public class StatusEffectTracker extends AbstractStateTracker
 {
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private LocationContext locationContext;
 
@@ -51,7 +52,7 @@ public class StatusEffectTracker extends AbstractStateTracker
 	@Subscribe
 	public void onVarbitChanged(final VarbitChanged event)
 	{
-		if (!config.streamStatusEffects())
+		if (!streams.allows(StreamGate.STATUS_EFFECTS))
 		{
 			return;
 		}

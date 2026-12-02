@@ -20,6 +20,8 @@ import com.clansocket.panel.sections.FooterPanel;
 import com.clansocket.panel.sections.HeaderPanel;
 import com.clansocket.panel.sections.PresetsSection;
 import com.clansocket.panel.verify.ClaimConsentBanner;
+import com.clansocket.panel.verify.DataGrantBanner;
+import com.clansocket.panel.verify.DataRequestBanner;
 import com.clansocket.panel.verify.RsnVerifyBanner;
 
 @Singleton
@@ -30,19 +32,24 @@ public class ClanSocketPanel extends PluginPanel
 	private final PresetsSection presets;
 	private final RsnVerifyBanner rsnVerifyBanner;
 	private final ClaimConsentBanner claimConsentBanner;
+	private final DataRequestBanner dataRequestBanner;
+	private final DataGrantBanner dataGrantBanner;
 
 	@Inject
 	@SuppressWarnings({"PMD.ConstructorCallsOverridableMethod", "checkstyle:ParameterNumber",
 	        "PMD.ExcessiveParameterList"})
 	public ClanSocketPanel(final HeaderPanel header, final BodyPanel body, final FooterPanel footer,
 	        final PresetsSection presets, final RsnVerifyBanner rsnVerifyBanner,
-	        final ClaimConsentBanner claimConsentBanner) {
+	        final ClaimConsentBanner claimConsentBanner, final DataRequestBanner dataRequestBanner,
+	        final DataGrantBanner dataGrantBanner) {
 		super(false);
 		this.header = header;
 		this.body = body;
 		this.presets = presets;
 		this.rsnVerifyBanner = rsnVerifyBanner;
 		this.claimConsentBanner = claimConsentBanner;
+		this.dataRequestBanner = dataRequestBanner;
+		this.dataGrantBanner = dataGrantBanner;
 		setLayout(new BorderLayout());
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
 		presets.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -60,9 +67,13 @@ public class ClanSocketPanel extends PluginPanel
 		header.setAlignmentX(Component.LEFT_ALIGNMENT);
 		rsnVerifyBanner.setAlignmentX(Component.LEFT_ALIGNMENT);
 		claimConsentBanner.setAlignmentX(Component.LEFT_ALIGNMENT);
+		dataRequestBanner.setAlignmentX(Component.LEFT_ALIGNMENT);
+		dataGrantBanner.setAlignmentX(Component.LEFT_ALIGNMENT);
 		top.add(header);
 		top.add(rsnVerifyBanner);
 		top.add(claimConsentBanner);
+		top.add(dataRequestBanner);
+		top.add(dataGrantBanner);
 		return top;
 	}
 

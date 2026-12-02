@@ -49,14 +49,23 @@ abstract class AbstractConsentBanner extends JPanel
 		return Optional.empty();
 	}
 
+	protected String subtitleFor(final ConsentRequestView view)
+	{
+		return String.format(subtitleFormat(), VerifyConstants.SUBTITLE_WIDTH, view.getRequestingDisplayName(),
+		        view.getRequestedRsn(), view.getRequestedClanName());
+	}
+
+	protected void onConfirmed(final ConsentRequestView view)
+	{
+	}
+
 	private void refresh()
 	{
 		final ConsentRequestView view = source.current();
 		setVisible(view != null);
 		if (view != null)
 		{
-			layout.applySubtitle(String.format(subtitleFormat(), VerifyConstants.SUBTITLE_WIDTH,
-			        view.getRequestingDisplayName(), view.getRequestedRsn(), view.getRequestedClanName()));
+			layout.applySubtitle(subtitleFor(view));
 			layout.applyCountdown(view.getExpiresAtMs() - System.currentTimeMillis());
 		}
 		revalidate();
@@ -82,6 +91,10 @@ abstract class AbstractConsentBanner extends JPanel
 		socket.send(new Payload(responseFrameType(), "requestId", view.getRequestId(), "action", action, "clanProof",
 		        proof));
 		source.clear();
+		if (confirmed)
+		{
+			onConfirmed(view);
+		}
 	}
 
 	private void tick()

@@ -9,7 +9,8 @@ import javax.inject.Singleton;
 
 import net.runelite.api.Skill;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.primitive.AbstractWarmupSnapshotTracker;
 import com.clansocket.bus.primitive.ArmedState;
 import com.clansocket.protocol.common.Payload;
@@ -25,7 +26,7 @@ public class StatsSnapshotTracker extends AbstractWarmupSnapshotTracker
 	@Inject
 	private XpState state;
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 
 	public StatsSnapshotTracker() {
 		super(ProgressionConstants.LOGIN_WARMUP_TICKS);
@@ -40,7 +41,7 @@ public class StatsSnapshotTracker extends AbstractWarmupSnapshotTracker
 	@Override
 	protected boolean configAllows()
 	{
-		return config.streamSkillsSnapshot();
+		return streams.allows(StreamGate.SKILLS_SNAPSHOT);
 	}
 
 	@Override

@@ -11,7 +11,8 @@ import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.AbstractStateTracker;
 import com.clansocket.bus.Hashes;
 import com.clansocket.bus.primitive.IntObjectMap;
@@ -21,7 +22,7 @@ import com.clansocket.protocol.common.Payload;
 public class SlayerTracker extends AbstractStateTracker
 {
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 
 	private long lastSignature = Long.MIN_VALUE;
 
@@ -45,7 +46,7 @@ public class SlayerTracker extends AbstractStateTracker
 	@Subscribe
 	public void onVarbitChanged(final VarbitChanged event)
 	{
-		if (!config.streamSlayer())
+		if (!streams.allows(StreamGate.SLAYER))
 		{
 			return;
 		}

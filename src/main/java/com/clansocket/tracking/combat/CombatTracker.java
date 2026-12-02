@@ -11,7 +11,8 @@ import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.events.InteractingChanged;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.AbstractTracker;
 import com.clansocket.bus.Latched;
 import com.clansocket.protocol.common.Payload;
@@ -20,7 +21,7 @@ import com.clansocket.protocol.common.Payload;
 public class CombatTracker extends AbstractTracker
 {
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private InteractionState interactionState;
 	@Inject
@@ -31,7 +32,7 @@ public class CombatTracker extends AbstractTracker
 	@Subscribe
 	public void onInteractingChanged(final InteractingChanged event)
 	{
-		if (!config.streamCombat() || !isLocalPlayer(event.getSource()))
+		if (!streams.allows(StreamGate.COMBAT) || !isLocalPlayer(event.getSource()))
 		{
 			return;
 		}
@@ -74,7 +75,7 @@ public class CombatTracker extends AbstractTracker
 	@Subscribe
 	public void onHitsplatApplied(final HitsplatApplied event)
 	{
-		if (!config.streamCombat())
+		if (!streams.allows(StreamGate.COMBAT))
 		{
 			return;
 		}

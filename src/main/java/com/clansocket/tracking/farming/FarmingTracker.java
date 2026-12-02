@@ -6,7 +6,8 @@ import javax.inject.Singleton;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.AbstractStateTracker;
 import com.clansocket.protocol.common.Payload;
 import com.clansocket.protocol.common.Where;
@@ -16,14 +17,14 @@ import com.clansocket.tracking.movement.LocationContext;
 public class FarmingTracker extends AbstractStateTracker
 {
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private LocationContext locationContext;
 
 	@Subscribe
 	public void onVarbitChanged(final VarbitChanged event)
 	{
-		if (!config.streamFarming())
+		if (!streams.allows(StreamGate.FARMING))
 		{
 			return;
 		}

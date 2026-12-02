@@ -13,7 +13,8 @@ import net.runelite.client.callback.ClientThread;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.RuneScapeProfileChanged;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.AbstractStateTracker;
 import com.clansocket.protocol.common.Payload;
 import com.clansocket.protocol.progression.CatalogEntry;
@@ -26,7 +27,7 @@ public class CombatAchievementProgressTracker extends AbstractStateTracker
 	@Inject
 	private ClientThread clientThread;
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private CombatAchievementPrimer primer;
 
@@ -56,7 +57,7 @@ public class CombatAchievementProgressTracker extends AbstractStateTracker
 	@Subscribe
 	public void onGameTick(final GameTick tick)
 	{
-		if (!isLoggedIn() || snapshotEmitted || !config.streamCombatAchievements() || !primer.isCatalogLoaded())
+		if (!isLoggedIn() || snapshotEmitted || !streams.allows(StreamGate.COMBAT_ACHIEVEMENTS) || !primer.isCatalogLoaded())
 		{
 			return;
 		}
@@ -68,7 +69,7 @@ public class CombatAchievementProgressTracker extends AbstractStateTracker
 	@Subscribe
 	public void onChatMessage(final ChatMessage event)
 	{
-		if (config.streamCombatAchievements() && isCompletionMessage(event))
+		if (streams.allows(StreamGate.COMBAT_ACHIEVEMENTS) && isCompletionMessage(event))
 		{
 			clientThread.invokeLater(this::detectAndEmitCompletions);
 		}

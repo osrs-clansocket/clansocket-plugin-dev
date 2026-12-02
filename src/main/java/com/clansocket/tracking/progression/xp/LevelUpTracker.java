@@ -7,7 +7,8 @@ import net.runelite.api.Skill;
 import net.runelite.api.events.StatChanged;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.EventBatcher;
 import com.clansocket.protocol.common.Payload;
 import com.clansocket.tracking.movement.LocationContext;
@@ -20,14 +21,14 @@ public class LevelUpTracker
 	@Inject
 	private XpState state;
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private LocationContext locationContext;
 
 	@Subscribe
 	public void onStatChanged(final StatChanged event)
 	{
-		if (!config.streamLevelUps() || !state.isArmed())
+		if (!streams.allows(StreamGate.LEVEL_UPS) || !state.isArmed())
 		{
 			return;
 		}

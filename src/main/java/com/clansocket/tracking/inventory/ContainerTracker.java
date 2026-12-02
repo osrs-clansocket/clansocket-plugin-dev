@@ -13,7 +13,8 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.AbstractStateTracker;
 import com.clansocket.bus.primitive.IntIntMap;
 import com.clansocket.protocol.common.Payload;
@@ -26,7 +27,7 @@ import com.clansocket.tracking.social.MenuClickBuffer;
 public class ContainerTracker extends AbstractStateTracker
 {
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private ItemNames itemNames;
 	@Inject
@@ -134,7 +135,7 @@ public class ContainerTracker extends AbstractStateTracker
 		{
 			return null;
 		}
-		if (InventoryConstants.LABEL_INVENTORY.equals(label) && !config.streamInventory())
+		if (InventoryConstants.LABEL_INVENTORY.equals(label) && !streams.allows(StreamGate.INVENTORY))
 		{
 			return null;
 		}

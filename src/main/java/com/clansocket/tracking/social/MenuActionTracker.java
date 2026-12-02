@@ -10,7 +10,8 @@ import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.AbstractTracker;
 import com.clansocket.protocol.common.Payload;
 
@@ -18,7 +19,7 @@ import com.clansocket.protocol.common.Payload;
 public class MenuActionTracker extends AbstractTracker
 {
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private MenuClickBuffer menuBuffer;
 
@@ -26,7 +27,7 @@ public class MenuActionTracker extends AbstractTracker
 	public void onMenuOptionClicked(final MenuOptionClicked event)
 	{
 		menuBuffer.record(event);
-		if (!config.streamMenuActions())
+		if (!streams.allows(StreamGate.MENU_ACTIONS))
 		{
 			return;
 		}

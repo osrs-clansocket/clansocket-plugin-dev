@@ -8,7 +8,8 @@ import net.runelite.api.events.ScriptPreFired;
 import net.runelite.api.gameval.VarClientID;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.GameChatTracker;
 import com.clansocket.protocol.common.Payload;
 import com.clansocket.tracking.movement.LocationContext;
@@ -18,7 +19,7 @@ import com.clansocket.tracking.social.ChatTextSanitizer;
 public class CollectionLogTracker extends GameChatTracker
 {
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private LocationContext locationContext;
 
@@ -27,7 +28,7 @@ public class CollectionLogTracker extends GameChatTracker
 	@Override
 	protected void handleGameChat(final String text)
 	{
-		if (!config.streamCollectionLog())
+		if (!streams.allows(StreamGate.COLLECTION_LOG))
 		{
 			return;
 		}
@@ -66,7 +67,7 @@ public class CollectionLogTracker extends GameChatTracker
 
 	private void handleNotification()
 	{
-		if (!config.streamCollectionLog())
+		if (!streams.allows(StreamGate.COLLECTION_LOG))
 		{
 			return;
 		}

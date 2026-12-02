@@ -14,9 +14,12 @@ import net.runelite.api.events.GameTick;
 import net.runelite.client.eventbus.Subscribe;
 
 import com.clansocket.ClanSocket;
+import com.clansocket.ClanSocketConfig;
+import com.clansocket.ClanSocketConstants;
 import com.clansocket.panel.PanelStats;
 import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.protocol.common.Payload;
+import com.clansocket.tracking.inventory.InventoryConstants;
 
 @Singleton
 public class EventBatcher
@@ -43,6 +46,7 @@ public class EventBatcher
 	        Map.entry("combat_achievement_completed", StreamGate.COMBAT_ACHIEVEMENTS),
 	        Map.entry("menu_action", StreamGate.MENU_ACTIONS), Map.entry("farming_patch", StreamGate.FARMING),
 	        Map.entry("chat", StreamGate.CLAN_CHAT));
+	private static final String CONTAINER_LABEL = "containerLabel";
 
 	@Inject
 	private ClanSocket socket;
@@ -50,16 +54,29 @@ public class EventBatcher
 	private Client client;
 	@Inject
 	private PanelStats panelStats;
+	@Inject
+	private ClanSocketConfig config;
+	@Inject
+	private DataGrant grant;
 
 	private final List<Payload> pending = new ArrayList<>();
 	private long nextSeq = 1L;
 
 	public void enqueue(final Payload event)
 	{
-		final StreamGate gate = GATE_BY_TYPE.get(event.type());
+		final StreamGate gate = switchOf(event);
 		if (gate != null)
 		{
-			panelStats.bump(gate);
+			grant.offer(gate, event, System.currentTimeMillis());
+			if (!gate.isEnabled(config))
+			{
+				return;
+			}
+		}
+		final StreamGate counted = GATE_BY_TYPE.get(event.type());
+		if (counted != null)
+		{
+			panelStats.bump(counted);
 		}
 		synchronized (pending)
 		{
@@ -67,9 +84,29 @@ public class EventBatcher
 		}
 	}
 
+	public void offerToGrant(final Payload event)
+	{
+		final StreamGate gate = switchOf(event);
+		if (gate != null)
+		{
+			grant.offer(gate, event, System.currentTimeMillis());
+		}
+	}
+
+	static StreamGate switchOf(final Payload event)
+	{
+		final StreamGate gate = GATE_BY_TYPE.get(event.type());
+		if (gate == StreamGate.INVENTORY && !InventoryConstants.LABEL_INVENTORY.equals(event.get(CONTAINER_LABEL)))
+		{
+			return null;
+		}
+		return gate;
+	}
+
 	@Subscribe(priority = -1f)
 	public void onGameTick(final GameTick tick)
 	{
+		flushGrant();
 		flush();
 	}
 
@@ -82,8 +119,16 @@ public class EventBatcher
 			{
 				pending.clear();
 			}
+			grant.endAny();
 			nextSeq = 1L;
 		}
+	}
+
+	private void flushGrant()
+	{
+		grant.drain().ifPresent(d -> socket.send(new Payload(ClanSocketConstants.WS_TYPE_DATA_REQUEST_ITEMS,
+		        ClanSocketConstants.WS_FIELD_REQUEST_ID, d.getRequestId(), ClanSocketConstants.WS_FIELD_ITEMS,
+		        d.getItems())));
 	}
 
 	private void flush()

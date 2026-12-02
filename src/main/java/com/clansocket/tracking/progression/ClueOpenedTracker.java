@@ -8,7 +8,8 @@ import javax.inject.Singleton;
 import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.AbstractTracker;
 import com.clansocket.protocol.common.Payload;
 import com.clansocket.tracking.inventory.ItemNames;
@@ -24,14 +25,14 @@ public class ClueOpenedTracker extends AbstractTracker
 	@Inject
 	private ItemNames itemNames;
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private LocationContext locationContext;
 
 	@Subscribe
 	public void onMenuOptionClicked(final MenuOptionClicked event)
 	{
-		if (!config.streamClues() || !ProgressionConstants.CLUE_MENU_READ.equals(event.getMenuOption()))
+		if (!streams.allows(StreamGate.CLUES) || !ProgressionConstants.CLUE_MENU_READ.equals(event.getMenuOption()))
 		{
 			return;
 		}

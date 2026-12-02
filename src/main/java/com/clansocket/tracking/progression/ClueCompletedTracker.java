@@ -3,7 +3,8 @@ package com.clansocket.tracking.progression;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.GameChatTracker;
 import com.clansocket.tracking.movement.LocationContext;
 
@@ -11,14 +12,14 @@ import com.clansocket.tracking.movement.LocationContext;
 public class ClueCompletedTracker extends GameChatTracker
 {
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private LocationContext locationContext;
 
 	@Override
 	protected void handleGameChat(final String text)
 	{
-		if (!config.streamClues())
+		if (!streams.allows(StreamGate.CLUES))
 		{
 			return;
 		}

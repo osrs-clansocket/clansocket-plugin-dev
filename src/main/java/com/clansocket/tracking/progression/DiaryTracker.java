@@ -13,7 +13,8 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.AbstractStateTracker;
 import com.clansocket.bus.Hashes;
 import com.clansocket.protocol.common.Payload;
@@ -24,7 +25,7 @@ import com.clansocket.tracking.movement.LocationContext;
 public class DiaryTracker extends AbstractStateTracker
 {
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private LocationContext locationContext;
 
@@ -50,7 +51,7 @@ public class DiaryTracker extends AbstractStateTracker
 	@Subscribe
 	public void onGameTick(final GameTick tick)
 	{
-		if (!config.streamDiaries() || !isLoggedIn() || dataSettled)
+		if (!streams.allows(StreamGate.DIARIES) || !isLoggedIn() || dataSettled)
 		{
 			return;
 		}
@@ -65,7 +66,7 @@ public class DiaryTracker extends AbstractStateTracker
 	@Subscribe
 	public void onVarbitChanged(final VarbitChanged event)
 	{
-		if (!config.streamDiaries())
+		if (!streams.allows(StreamGate.DIARIES))
 		{
 			return;
 		}
@@ -103,7 +104,7 @@ public class DiaryTracker extends AbstractStateTracker
 
 	private void emitSnapshot()
 	{
-		if (!config.streamDiaries() || !isLoggedIn())
+		if (!streams.allows(StreamGate.DIARIES) || !isLoggedIn())
 		{
 			return;
 		}
