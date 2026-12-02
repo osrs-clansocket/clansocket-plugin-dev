@@ -70,10 +70,17 @@ public final class ConsentDispatch
 	{
 		if (ClanSocketConstants.WS_TYPE_DATA_REQUEST.equals(type))
 		{
+			final List<String> switches = DataGrant.switchKeysOf(getSwitches(obj));
+			final int seconds = getSeconds(obj);
+			if (switches.isEmpty() || seconds < ClanSocketConstants.DATA_SECONDS_MIN
+			        || seconds > ClanSocketConstants.DATA_SECONDS_MAX)
+			{
+				return true;
+			}
 			data.submit(new DataRequestStore.Request(getId(obj), getDisplayName(obj),
-			        Json.optString(obj, ClanSocketConstants.WS_FIELD_REQUESTER), DataGrant.switchKeysOf(getSwitches(obj)),
+			        Json.optString(obj, ClanSocketConstants.WS_FIELD_REQUESTER), switches,
 			        ClanSocketConstants.DATA_MODE_SNAPSHOT.equals(Json.optString(obj, ClanSocketConstants.WS_FIELD_MODE)),
-			        obj.get(ClanSocketConstants.WS_FIELD_SECONDS).getAsInt(), getExpiresAt(obj)));
+			        seconds, getExpiresAt(obj)));
 			return true;
 		}
 		if (ClanSocketConstants.WS_TYPE_DATA_REQUEST_CANCELLED.equals(type))
@@ -98,6 +105,16 @@ public final class ConsentDispatch
 			out.add(e.getAsString());
 		}
 		return out;
+	}
+
+	private static int getSeconds(final JsonObject obj)
+	{
+		final JsonElement seconds = obj.get(ClanSocketConstants.WS_FIELD_SECONDS);
+		if (seconds == null || !seconds.isJsonPrimitive() || !seconds.getAsJsonPrimitive().isNumber())
+		{
+			return 0;
+		}
+		return seconds.getAsInt();
 	}
 
 	private static long getId(final JsonObject obj)

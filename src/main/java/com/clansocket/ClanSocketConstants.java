@@ -70,6 +70,8 @@ public final class ClanSocketConstants
 
 	public static final String DATA_MODE_SNAPSHOT = "snapshot";
 	public static final long DATA_GRANT_SLACK_MS = 5_000L;
+	public static final int DATA_SECONDS_MIN = 1;
+	public static final int DATA_SECONDS_MAX = 300;
 
 	public static final String REASON_NOT_REGISTERED = "not_registered";
 	public static final String REASON_NOT_MEMBER = "not_member";
