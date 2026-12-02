@@ -12,7 +12,8 @@ import net.runelite.api.EnumID;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.Hashes;
 import com.clansocket.bus.primitive.LatchedSnapshotTracker;
 import com.clansocket.protocol.common.Payload;
@@ -24,12 +25,12 @@ public class RunePouchTracker extends LatchedSnapshotTracker<Long>
 	@Inject
 	private ItemNames itemNames;
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 
 	@Override
 	protected void emitFreshSnapshot()
 	{
-		if (!config.streamRunePouch())
+		if (!streams.allows(StreamGate.RUNE_POUCH))
 		{
 			return;
 		}
@@ -40,7 +41,7 @@ public class RunePouchTracker extends LatchedSnapshotTracker<Long>
 	@Subscribe
 	public void onVarbitChanged(final VarbitChanged event)
 	{
-		if (!config.streamRunePouch())
+		if (!streams.allows(StreamGate.RUNE_POUCH))
 		{
 			return;
 		}

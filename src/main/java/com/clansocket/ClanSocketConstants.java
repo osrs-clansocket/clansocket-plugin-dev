@@ -4,7 +4,7 @@ import java.util.Map;
 
 public final class ClanSocketConstants
 {
-	public static final String PLUGIN_VERSION = "1.0.0";
+	public static final String PLUGIN_VERSION = "1.1.0";
 	public static final int PROTOCOL_VERSION = 1;
 
 	public static final String CONFIG_GROUP = "clansocket";
@@ -42,6 +42,10 @@ public final class ClanSocketConstants
 	public static final String WS_TYPE_BROADCAST = "broadcast";
 	public static final String WS_TYPE_CLAN_CONFIG_PUSH = "clan_config_push";
 	public static final String WS_TYPE_CLAN_CONFIG_REQUEST = "clan_config_request";
+	public static final String WS_TYPE_DATA_REQUEST = "data_request";
+	public static final String WS_TYPE_DATA_REQUEST_CANCELLED = "data_request_cancelled";
+	public static final String WS_TYPE_DATA_REQUEST_RESPONSE = "data_request_response";
+	public static final String WS_TYPE_DATA_REQUEST_ITEMS = "data_request_items";
 	public static final String WS_FIELD_SESSION_ID = "sessionId";
 	public static final String WS_FIELD_CLAN_NAME = "clanName";
 	public static final String WS_FIELD_REASON = "reason";
@@ -51,9 +55,21 @@ public final class ClanSocketConstants
 	public static final String WS_FIELD_REQUESTED_CLAN_NAME = "requestedClanName";
 	public static final String WS_FIELD_EXPIRES_AT = "expiresAt";
 	public static final String WS_FIELD_MESSAGE = "message";
+	public static final String WS_FIELD_REQUESTER = "requester";
+	public static final String WS_FIELD_SWITCHES = "switches";
+	public static final String WS_FIELD_MODE = "mode";
+	public static final String WS_FIELD_SECONDS = "seconds";
+	public static final String WS_FIELD_ITEMS = "items";
+	public static final String WS_FIELD_SWITCH = "switch";
+	public static final String WS_FIELD_EVENT = "event";
+	public static final String WS_FIELD_ACTION = "action";
 
 	public static final String CONSENT_ACTION_CONFIRM = "confirm";
 	public static final String CONSENT_ACTION_REJECT = "reject";
+	public static final String CONSENT_ACTION_STOP = "stop";
+
+	public static final String DATA_MODE_SNAPSHOT = "snapshot";
+	public static final long DATA_GRANT_SLACK_MS = 5_000L;
 
 	public static final String REASON_NOT_REGISTERED = "not_registered";
 	public static final String REASON_NOT_MEMBER = "not_member";

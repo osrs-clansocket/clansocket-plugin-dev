@@ -10,7 +10,8 @@ import net.runelite.api.events.GameTick;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.RuneScapeProfileChanged;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.AbstractStateTracker;
 import com.clansocket.bus.Hashes;
 import com.clansocket.protocol.common.Payload;
@@ -26,7 +27,7 @@ public class CombatAchievementCatalogTracker extends AbstractStateTracker
 	@Inject
 	private CombatAchievementPrimer primer;
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 
 	@Override
 	protected void onLoginScreen()
@@ -43,7 +44,7 @@ public class CombatAchievementCatalogTracker extends AbstractStateTracker
 	@Subscribe
 	public void onGameTick(final GameTick tick)
 	{
-		if (!isLoggedIn() || !config.streamCombatAchievements() || primer.isCatalogLoaded())
+		if (!isLoggedIn() || !streams.allows(StreamGate.COMBAT_ACHIEVEMENTS) || primer.isCatalogLoaded())
 		{
 			return;
 		}

@@ -10,7 +10,8 @@ import javax.inject.Singleton;
 import net.runelite.api.Quest;
 import net.runelite.api.QuestState;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.Hashes;
 import com.clansocket.bus.primitive.AbstractWarmupSnapshotTracker;
 import com.clansocket.bus.primitive.ArmedState;
@@ -24,7 +25,7 @@ public class QuestSnapshotTracker extends AbstractWarmupSnapshotTracker
 	@Inject
 	private QuestStateCache cache;
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 
 	public QuestSnapshotTracker() {
 		super(ProgressionConstants.QUEST_WARMUP_TICKS);
@@ -39,7 +40,7 @@ public class QuestSnapshotTracker extends AbstractWarmupSnapshotTracker
 	@Override
 	protected boolean configAllows()
 	{
-		return config.streamQuests();
+		return streams.allows(StreamGate.QUESTS);
 	}
 
 	@Override

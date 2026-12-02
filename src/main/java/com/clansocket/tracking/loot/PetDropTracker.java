@@ -12,7 +12,8 @@ import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.GameChatTracker;
 import com.clansocket.protocol.common.Payload;
 import com.clansocket.tracking.combat.InteractionState;
@@ -24,7 +25,7 @@ import com.clansocket.tracking.social.ChatTextSanitizer;
 public class PetDropTracker extends GameChatTracker
 {
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private LocationContext locationContext;
 	@Inject
@@ -40,7 +41,7 @@ public class PetDropTracker extends GameChatTracker
 	@Override
 	protected void handleGameChat(final String text)
 	{
-		if (!config.streamPetDrops())
+		if (!streams.allows(StreamGate.PET_DROPS))
 		{
 			return;
 		}

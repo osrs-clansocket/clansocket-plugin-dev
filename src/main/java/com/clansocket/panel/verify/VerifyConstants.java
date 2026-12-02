@@ -27,6 +27,22 @@ public final class VerifyConstants
 	public static final String REJECT_CONFIRM_MESSAGE_CLAIM = "Reject this clan claim? The requester will not be granted ownership.";
 	public static final String FMT_SUBTITLE_CLAIM = "<html><body style='width:%1$dpx'>%2$s wants to claim clan '<b>%4$s</b>' as rsn '<b>%3$s</b>' on clansocket.com</body></html>";
 
+	public static final String LABEL_TITLE_DATA = "data request";
+	public static final String REJECT_CONFIRM_MESSAGE_DATA = "Reject this data request? Nothing is shared.";
+	public static final String FMT_SUBTITLE_DATA = "<html><body style='width:%1$dpx'><b>%2$s</b> asks through %3$s to read your %4$s. This covers %5$s.</body></html>";
+	public static final String FMT_SUBTITLE_DATA_DIRECT = "<html><body style='width:%1$dpx'><b>%2$s</b> asks to read your %3$s. This covers %4$s.</body></html>";
+	public static final String LABEL_TITLE_GRANT = "sharing data";
+	public static final String FMT_SUBTITLE_GRANT = "<html><body style='width:%1$dpx'>Sharing your %2$s with <b>%3$s</b>.</body></html>";
+	public static final String LABEL_STOP = "STOP";
+	public static final String SCOPE_SNAPSHOT = "one snapshot";
+	public static final String SCOPE_ONE_MINUTE = "1 minute";
+	public static final String FMT_SCOPE_MINUTES = "%d minutes";
+	public static final String FMT_SCOPE_SECONDS = "%d seconds";
+	public static final String LIST_SEPARATOR = ", ";
+	public static final String LIST_LAST_SEPARATOR = " and ";
+	public static final int SECONDS_PER_MINUTE = 60;
+	public static final int GRANT_REFRESH_MS = 1000;
+
 	public static final String FMT_COUNTDOWN = "%dm %ds left";
 
 	private VerifyConstants() {

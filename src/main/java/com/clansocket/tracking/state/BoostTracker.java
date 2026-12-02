@@ -11,7 +11,8 @@ import net.runelite.api.Skill;
 import net.runelite.api.events.GameTick;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.Hashes;
 import com.clansocket.bus.primitive.LatchedSnapshotTracker;
 import com.clansocket.protocol.common.Payload;
@@ -24,12 +25,12 @@ public class BoostTracker extends LatchedSnapshotTracker<Long>
 	private static final Skill[] SKILLS = Skill.values();
 
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 
 	@Subscribe
 	public void onGameTick(final GameTick tick)
 	{
-		if (!config.streamBoosts() || !isLoggedIn())
+		if (!streams.allows(StreamGate.BOOSTS) || !isLoggedIn())
 		{
 			return;
 		}

@@ -9,7 +9,8 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.AbstractTracker;
 import com.clansocket.protocol.common.Payload;
 import com.clansocket.tracking.movement.LocationContext;
@@ -20,7 +21,7 @@ public class QuestCompletionTracker extends AbstractTracker
 	@Inject
 	private QuestStateCache cache;
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private LocationContext locationContext;
 
@@ -35,7 +36,7 @@ public class QuestCompletionTracker extends AbstractTracker
 	@Subscribe
 	public void onGameTick(final GameTick tick)
 	{
-		if (!config.streamQuests() || !dirty || !cache.isArmed() || !isLoggedIn())
+		if (!streams.allows(StreamGate.QUESTS) || !dirty || !cache.isArmed() || !isLoggedIn())
 		{
 			return;
 		}

@@ -10,7 +10,8 @@ import net.runelite.api.Client;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.EventBatcher;
 import com.clansocket.protocol.common.Payload;
 import com.clansocket.util.Strings;
@@ -24,7 +25,7 @@ public class ChatTracker
 	@Inject
 	private Client client;
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private EventBatcher batcher;
 
@@ -36,7 +37,7 @@ public class ChatTracker
 		{
 			return;
 		}
-		if (!config.sendClanChat())
+		if (!streams.allows(StreamGate.CLAN_CHAT))
 		{
 			return;
 		}

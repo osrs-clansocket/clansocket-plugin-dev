@@ -12,7 +12,8 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.primitive.IntIntMap;
 import com.clansocket.bus.primitive.LatchedSnapshotTracker;
 import com.clansocket.protocol.common.Payload;
@@ -43,7 +44,7 @@ public class PrayerTracker extends LatchedSnapshotTracker<Long>
 	}
 
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 
 	private long activeMask;
 
@@ -82,7 +83,7 @@ public class PrayerTracker extends LatchedSnapshotTracker<Long>
 	@Subscribe
 	public void onGameTick(final GameTick tick)
 	{
-		if (!config.streamPrayer() || !isLoggedIn())
+		if (!streams.allows(StreamGate.PRAYER) || !isLoggedIn())
 		{
 			return;
 		}

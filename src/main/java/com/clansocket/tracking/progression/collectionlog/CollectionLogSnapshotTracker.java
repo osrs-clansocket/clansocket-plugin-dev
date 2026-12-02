@@ -13,7 +13,8 @@ import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.RuneScapeProfileChanged;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.AbstractStateTracker;
 import com.clansocket.bus.primitive.IntIntMap;
 import com.clansocket.tracking.inventory.ItemNames;
@@ -25,7 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 public class CollectionLogSnapshotTracker extends AbstractStateTracker
 {
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 	@Inject
 	private ItemNames itemNames;
 
@@ -68,7 +69,7 @@ public class CollectionLogSnapshotTracker extends AbstractStateTracker
 	public void onScriptPreFired(final ScriptPreFired event)
 	{
 		if (event.getScriptId() != CollectionLogConstants.ITEM_SCRIPT_ID || isAdventureLogOpen()
-		        || !config.streamCollectionLog())
+		        || !streams.allows(StreamGate.COLLECTION_LOG))
 		{
 			return;
 		}
@@ -93,7 +94,7 @@ public class CollectionLogSnapshotTracker extends AbstractStateTracker
 			accumulator.clear();
 			return;
 		}
-		if (autoScrapeFired || !config.streamCollectionLog())
+		if (autoScrapeFired || !streams.allows(StreamGate.COLLECTION_LOG))
 		{
 			return;
 		}
@@ -110,7 +111,7 @@ public class CollectionLogSnapshotTracker extends AbstractStateTracker
 		{
 			return;
 		}
-		if (!config.streamCollectionLog())
+		if (!streams.allows(StreamGate.COLLECTION_LOG))
 		{
 			reset();
 			return;

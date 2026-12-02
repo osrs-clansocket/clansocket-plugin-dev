@@ -14,7 +14,8 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.events.StatChanged;
 import net.runelite.client.eventbus.Subscribe;
 
-import com.clansocket.ClanSocketConfig;
+import com.clansocket.bus.StreamAccess;
+import com.clansocket.panel.widgets.StreamGate;
 import com.clansocket.bus.EventBatcher;
 import com.clansocket.protocol.common.Payload;
 
@@ -28,7 +29,7 @@ public class XpDeltaTracker
 	@Inject
 	private XpState state;
 	@Inject
-	private ClanSocketConfig config;
+	private StreamAccess streams;
 
 	private final Map<Skill, Integer> pending = new EnumMap<>(Skill.class);
 
@@ -44,7 +45,7 @@ public class XpDeltaTracker
 	@Subscribe
 	public void onStatChanged(final StatChanged event)
 	{
-		if (!config.streamXpGains() || !state.isArmed())
+		if (!streams.allows(StreamGate.XP_GAINS) || !state.isArmed())
 		{
 			return;
 		}
@@ -61,7 +62,7 @@ public class XpDeltaTracker
 	@Subscribe
 	public void onGameTick(final GameTick tick)
 	{
-		if (!config.streamXpGains() || pending.isEmpty())
+		if (!streams.allows(StreamGate.XP_GAINS) || pending.isEmpty())
 		{
 			return;
 		}
